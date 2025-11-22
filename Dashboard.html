@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareCare - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="handshake">🤝</div>
+                </div>
+                ShareCare
+            </div>
+            <div class="nav-links">
+                <button onclick="window.location.href='Landing.html'">Home</button>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard -->
+    <div class="page active">
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <div>
+                    <h1>Welcome back, <span id="userName">User</span>!</h1>
+                    <p>Managing childcare for <span id="childrenCount">2</span> children</p>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn-create-group" onclick="openModal('createGroupModal')">+ Create Group</button>
+                    <button class="btn-find-parents" onclick="openModal('findParentsModal')">Find Parents</button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Monthly Savings</div>
+                    <div class="stat-value" id="monthlySavings">KSh 0</div>
+                    <div class="stat-change" id="savingsChange">Start sharing to save</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Your Monthly Share</div>
+                    <div class="stat-value" id="monthlyShare">KSh 0</div>
+                    <div class="stat-change" id="shareDetails">No active groups yet</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Balance Status</div>
+                    <div class="stat-value" id="balanceStatus">No Balance</div>
+                    <div class="stat-change" id="nextPayment">Join a group to start</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Groups</div>
+                    <div class="stat-value" id="activeGroups">0</div>
+                    <div class="stat-change" id="groupNames">Create your first group</div>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div>
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2>Recent Expenses</h2>
+                            <button class="btn-secondary" onclick="openModal('addExpenseModal')">+ Add Expense</button>
+                        </div>
+                        <div class="expense-list" id="expenseList">
+                            <div class="expense-item" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                                <p>No expenses yet. Add your first expense to start tracking.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-section" style="margin-top: 2rem;">
+                        <div class="section-header">
+                            <h2>Upcoming Schedule</h2>
+                        </div>
+                        <div class="expense-list" id="scheduleList">
+                            <div class="expense-item" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                                <p>No scheduled activities yet. Join or create a group to start scheduling.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2>My Groups</h2>
+                        </div>
+                        <div id="groupsList">
+                            <div class="expense-item" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                                <p>You haven't joined any groups yet. Create or find a group to get started!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-section" style="margin-top: 2rem;">
+                        <div class="section-header">
+                            <h2>Quick Actions</h2>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <button class="view-group-btn" style="width: 100%;" onclick="openModal('messageModal')">💬 Message Groups</button>
+                            <button class="view-group-btn" style="width: 100%;" onclick="openModal('calendarModal')">📅 View Full Calendar</button>
+                            <button class="view-group-btn" style="width: 100%;" onclick="openModal('reportsModal')">📊 Financial Reports</button>
+                            <button class="view-group-btn" style="width: 100%;" onclick="openModal('caregiversModal')">🔍 Find Caregivers</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="createGroupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Group</h2>
+                <button class="close-modal" onclick="closeModal('createGroupModal')">×</button>
+            </div>
+            <form onsubmit="handleCreateGroup(event)">
+                <div class="form-group">
+                    <label>Group Name *</label>
+                    <input type="text" name="groupName" placeholder="e.g., Westlands Parents Circle" required>
+                </div>
+                <div class="form-group">
+                    <label>Childcare Model *</label>
+                    <select name="model" required>
+                        <option value="">Select model</option>
+                        <option value="rotating">Rotating Parent Care</option>
+                        <option value="shared-nanny">Shared Nanny</option>
+                        <option value="daycare">Shared Daycare</option>
+                        <option value="home-based">Home-Based Rotation</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Max Families *</label>
+                        <input type="number" name="maxFamilies" min="2" max="10" placeholder="4" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Budget/Family *</label>
+                        <input type="text" name="budget" placeholder="KSh 15,000" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Location Area *</label>
+                    <input type="text" name="location" placeholder="e.g., Westlands, Nairobi" required>
+                </div>
+                <div class="form-group">
+                    <label>Age Range</label>
+                    <input type="text" name="ageRange" placeholder="e.g., 2-5 years">
+                </div>
+                <div class="form-group">
+                    <label>Group Type *</label>
+                    <select name="groupType" required>
+                        <option value="private">Private (Invite Only)</option>
+                        <option value="public">Public (Open to Join Requests)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit">Create Group</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="findParentsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Find Parents Near You</h2>
+                <button class="close-modal" onclick="closeModal('findParentsModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" placeholder="Enter area" value="Westlands, Nairobi">
+            </div>
+            <div class="form-group">
+                <label>Child Age Range</label>
+                <select>
+                    <option>All ages</option>
+                    <option>0-2 years</option>
+                    <option>2-5 years</option>
+                    <option>5+ years</option>
+                </select>
+            </div>
+            <button class="btn-submit" onclick="searchParents()">Search</button>
+            
+            <div style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem;">Suggested Matches</h3>
+                <div class="group-card">
+                    <h3>Sarah K. - 2 children (3, 5 years)</h3>
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0;">Looking for: Shared nanny arrangement</p>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">📍 Westlands • Budget: KSh 12,000/month</p>
+                    <button class="view-group-btn" style="margin-top: 1rem;" onclick="connectParent('sarah')">Connect</button>
+                </div>
+                <div class="group-card">
+                    <h3>John M. - 1 child (4 years)</h3>
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0;">Looking for: Rotating parent care</p>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">📍 Parklands • Budget: KSh 8,000/month</p>
+                    <button class="view-group-btn" style="margin-top: 1rem;" onclick="connectParent('john')">Connect</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addExpenseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Expense</h2>
+                <button class="close-modal" onclick="closeModal('addExpenseModal')">×</button>
+            </div>
+            <form onsubmit="handleAddExpense(event)">
+                <div class="form-group">
+                    <label>Expense Description *</label>
+                    <input type="text" name="description" placeholder="e.g., Nanny Salary, Groceries" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount (KSh) *</label>
+                    <input type="number" name="amount" placeholder="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select name="category" required>
+                        <option value="">Select category</option>
+                        <option value="caregiver">Caregiver Salary/Fees</option>
+                        <option value="food">Food & Supplies</option>
+                        <option value="activities">Activities & Outings</option>
+                        <option value="transport">Transportation</option>
+                        <option value="medical">Medical/Health</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Group *</label>
+                    <select name="group" id="expenseGroupSelect" required>
+                        <option value="">Select group</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Paid By *</label>
+                    <select name="paidBy" required>
+                        <option value="me">Me</option>
+                        <option value="other">Other Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date *</label>
+                    <input type="date" name="date" required>
+                </div>
+                <button type="submit" class="btn-submit">Add Expense</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Additional Modals for Quick Actions -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Message Groups</h2>
+                <button class="close-modal" onclick="closeModal('messageModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>Select Group</label>
+                <select id="messageGroupSelect">
+                    <option>All Groups</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Message</label>
+                <textarea style="width: 100%; padding: 0.875rem; border: 2px solid #E0E6ED; border-radius: 8px; font-size: 1rem; min-height: 100px;" placeholder="Type your message here..."></textarea>
+            </div>
+            <button class="btn-submit" onclick="sendMessage()">Send Message</button>
+        </div>
+    </div>
+
+    <div id="calendarModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Full Calendar View</h2>
+                <button class="close-modal" onclick="closeModal('calendarModal')">×</button>
+            </div>
+            <div style="text-align: center; padding: 2rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">📅</div>
+                <h3>Calendar View</h3>
+                <p style="color: var(--text-secondary); margin: 1rem 0;">View and manage all upcoming childcare schedules, rotations, and events in one place.</p>
+                <button class="btn-submit" onclick="closeModal('calendarModal')">View Calendar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Financial Reports</h2>
+                <button class="close-modal" onclick="closeModal('reportsModal')">×</button>
+            </div>
+            <div style="text-align: center; padding: 2rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">📊</div>
+                <h3>Financial Overview</h3>
+                <p style="color: var(--text-secondary); margin: 1rem 0;">Generate detailed reports on expenses, savings, and payment history across all your childcare groups.</p>
+                <button class="btn-submit" onclick="generateReport()">Generate Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="caregiversModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Find Caregivers</h2>
+                <button class="close-modal" onclick="closeModal('caregiversModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" placeholder="Enter your area" value="Westlands, Nairobi">
+            </div>
+            <div class="form-group">
+                <label>Services Needed</label>
+                <select>
+                    <option>Full-time nanny</option>
+                    <option>Part-time caregiver</option>
+                    <option>After-school care</option>
+                    <option>Weekend care</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Budget Range (KSh/month)</label>
+                <select>
+                    <option>5,000 - 10,000</option>
+                    <option>10,000 - 15,000</option>
+                    <option>15,000 - 20,000</option>
+                    <option>20,000+</option>
+                </select>
+            </div>
+            <button class="btn-submit" onclick="searchCaregivers()">Search Caregivers</button>
+        </div>
+    </div>
+
+    <script>
+    // Load user data when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        loadUserData();
+    });
+
+    function loadUserData() {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        
+        if (!currentUser) {
+            // No user logged in, redirect to login
+            alert('Please login first');
+            window.location.href = 'Login.html';
+            return;
+        }
+        
+        updateDashboard(currentUser);
+    }
+
+    // MAIN SAVINGS CALCULATION FUNCTION
+    function updateDashboard(userData) {
+        // Update welcome message
+        const welcomeHeading = document.querySelector('.dashboard-header h1 strong');
+        if (welcomeHeading) {
+            welcomeHeading.textContent = userData.name;
+        }
+        
+        // Update children count
+        const childrenSpan = document.getElementById('childrenCount');
+        if (childrenSpan) {
+            childrenSpan.textContent = userData.children;
+        }
+        
+        const childrenText = userData.children === 0 ? 'No children added yet' : 
+                            userData.children === 1 ? '1 child' : 
+                            `${userData.children} children`;
+        
+        const childrenPara = document.querySelector('.dashboard-header p');
+        if (childrenPara) {
+            childrenPara.textContent = `Managing childcare for ${childrenText}`;
+        }
+
+        // CALCULATE SAVINGS (KEY CALCULATION)
+        const baseline = userData.individualCostBaseline || 0;
+        const monthlyShare = userData.monthlyShare || 0;
+        const monthlySavings = baseline - monthlyShare;
+        const savingsPercent = baseline > 0 && monthlyShare > 0 ? 
+                               Math.round((monthlySavings / baseline) * 100) : 0;
+
+        // Update stat cards
+        const statCards = document.querySelectorAll('.stat-card');
+        
+        // Card 1: Monthly Savings
+        if (statCards[0]) {
+            const savingsValue = statCards[0].querySelector('.stat-info h3');
+            const savingsDesc = statCards[0].querySelector('.stat-info p');
+            
+            if (monthlySavings > 0) {
+                savingsValue.textContent = `KSh ${monthlySavings.toLocaleString()}`;
+                
+                // Show context based on data source
+                if (userData.hasExistingChildcare) {
+                    savingsDesc.textContent = `↓ ${savingsPercent}% vs your previous cost`;
+                } else {
+                    savingsDesc.textContent = `↓ ${savingsPercent}% vs market average`;
+                }
+            } else {
+                savingsValue.textContent = 'KSh 0';
+                savingsDesc.textContent = 'Join a group to start saving';
+            }
+        }
+
+        // Card 2: Monthly Share
+        if (statCards[1]) {
+            const shareValue = statCards[1].querySelector('.stat-info h3');
+            const shareDesc = statCards[1].querySelector('.stat-info p');
+            
+            if (monthlyShare > 0) {
+                shareValue.textContent = `KSh ${monthlyShare.toLocaleString()}`;
+                shareDesc.textContent = userData.activeGroups === 0 ? 'No active groups yet' : 
+                    `Split with ${userData.activeGroups} ${userData.activeGroups === 1 ? 'group' : 'groups'}`;
+            } else {
+                shareValue.textContent = 'KSh 0';
+                shareDesc.textContent = 'No active groups yet';
+            }
+        }
+
+        // Card 3: Balance Status
+        if (statCards[2]) {
+            const balanceValue = statCards[2].querySelector('.stat-info h3');
+            const balanceDesc = statCards[2].querySelector('.stat-info p');
+            
+            balanceValue.textContent = userData.balanceStatus;
+            balanceDesc.textContent = userData.nextPayment === '-' ? 
+                'No payments scheduled' : `Next payment: ${userData.nextPayment}`;
+        }
+
+        // Card 4: Active Groups
+        if (statCards[3]) {
+            const groupsValue = statCards[3].querySelector('.stat-info h3');
+            const groupsDesc = statCards[3].querySelector('.stat-info p');
+            
+            groupsValue.textContent = userData.activeGroups.toString();
+            groupsDesc.textContent = userData.groupNames;
+        }
+
+        // Update empty states based on data
+        updateContentSections(userData);
+    }
+
+    function updateContentSections(userData) {
+        // If user has no schedule/activity, keep empty states
+        // Otherwise, populate with real data (for future implementation)
+        
+        if (userData.schedule && userData.schedule.length > 0) {
+            // TODO: Populate schedule section with real data
+        }
+        
+        if (userData.expenses && userData.expenses.length > 0) {
+            // TODO: Populate activity section with real data
+        }
+    }
+
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            // Keep user data in localStorage for future logins
+            // Just redirect to landing page
+            window.location.href = 'Landing.html';
+        }
+    }
+        // Load user data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{"name":"User","children":2}');
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('childrenCount').textContent = currentUser.children;
+            
+            // Load all dashboard data
+            loadDashboardStats();
+            loadExpenses();
+            loadGroups();
+            loadSchedule();
+        });
+
+        function loadDashboardStats() {
+            const stats = JSON.parse(localStorage.getItem('dashboardStats') || JSON.stringify({
+                monthlySavings: 0,
+                savingsChange: 'Start sharing to save',
+                monthlyShare: 0,
+                shareDetails: 'No active groups yet',
+                balanceStatus: 'No Balance',
+                nextPayment: 'Join a group to start',
+                activeGroups: 0,
+                groupNames: 'Create your first group'
+            }));
+            
+            // Update the dashboard with stored values
+            document.getElementById('monthlySavings').textContent = 'KSh ' + stats.monthlySavings.toLocaleString();
+            document.getElementById('savingsChange').textContent = stats.savingsChange;
+            document.getElementById('monthlyShare').textContent = 'KSh ' + stats.monthlyShare.toLocaleString();
+            document.getElementById('shareDetails').textContent = stats.shareDetails;
+            document.getElementById('balanceStatus').textContent = stats.balanceStatus;
+            document.getElementById('nextPayment').textContent = stats.nextPayment;
+            document.getElementById('activeGroups').textContent = stats.activeGroups;
+            document.getElementById('groupNames').textContent = stats.groupNames;
+        }
+
+        function loadExpenses() {
+            const expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+            const expenseList = document.getElementById('expenseList');
+            
+            if (expenses.length === 0) {
+                expenseList.innerHTML = `
+                    <div class="expense-item" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                        <p>No expenses yet. Add your first expense to start tracking.</p>
+                    </div>
+                `;
+            } else {
+                expenseList.innerHTML = expenses.map(expense => `
+                    <div class="expense-item">
+                        <div class="expense-info">
+                            <h3>${expense.description}</h3>
+                            <p>${expense.date} • Paid by ${expense.paidBy} • ${expense.group}</p>
+                        </div>
+                        <div class="expense-amount">KSh ${parseInt(expense.amount).toLocaleString()}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function loadGroups() {
+            const groups = JSON.parse(localStorage.getItem('groups') || '[]');
+            const groupsList = document.getElementById('groupsList');
+            
+            if (groups.length === 0) {
+                groupsList.innerHTML = `
+                    <div class="expense-item" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                        <p>You haven't joined any groups yet. Create or find a group to get started!</p>
+                    </div>
+                `;
+            } else {
+                groupsList.innerHTML = groups.map(group => `
+                    <div class="group-card">
+                        <h3>${group.name}</h3>
+                        <div class="group-info">
+                            <span>👥 ${group.families} families</span>
+                            <span>👶 ${group.children || 1} children</span>
+                            <span>${group.modelIcon}</span>
+                        </div>
+                        <button class="view-group-btn" onclick="viewGroup('${group.id}')">View Group</button>
+                    </div>
+                `).join('');
+            }
+            
+            // Update group dropdowns in modals
+            updateGroupDropdowns(groups);
+        }
+
+        function updateGroupDropdowns(groups) {
+            // Update Add Expense modal
+            const expenseGroupSelect = document.getElementById('expenseGroupSelect');
+            if (expenseGroupSelect) {
+                expenseGroupSelect.innerHTML = '<option value="">Select group</option>' + 
+                    groups.map(group => `<option value="${group.name}">${group.name}</option>`).join('');
+            }
+            
+            // Update Message modal
+            const messageGroupSelect = document.getElementById('messageGroupSelect');
+            if (messageGroupSelect) {
+                messageGroupSelect.innerHTML = '<option value="all">All Groups</option>' + 
+                    groups.map(group => `<option value="${group.id}">${group.name}</option>`).join('');
+            }
+        }
+
+        function loadSchedule() {
+            const schedule = JSON.parse(localStorage.getItem('schedule') || '[]');
+            const scheduleList = document.getElementById('scheduleList');
+            
+            if (schedule.length === 0) {
+                scheduleList.innerHTML = `
+                    <div class="expense-item" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                        <p>No scheduled activities yet. Join or create a group to start scheduling.</p>
+                    </div>
+                `;
+            } else {
+                scheduleList.innerHTML = schedule.map(item => `
+                    <div class="expense-item">
+                        <div class="expense-info">
+                            <h3>📅 ${item.title}</h3>
+                            <p>${item.details}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function saveDashboardStats(updates) {
+            const stats = JSON.parse(localStorage.getItem('dashboardStats') || JSON.stringify({
+                monthlySavings: 0,
+                savingsChange: 'Start sharing to save',
+                monthlyShare: 0,
+                shareDetails: 'No active groups yet',
+                balanceStatus: 'No Balance',
+                nextPayment: 'Join a group to start',
+                activeGroups: 0,
+                groupNames: 'Create your first group'
+            }));
+            
+            // Update with new values
+            Object.assign(stats, updates);
+            localStorage.setItem('dashboardStats', JSON.stringify(stats));
+            loadDashboardStats();
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'Landing.html';
+        }
+
+        function openModal(modalId) {
+            // Refresh group dropdowns before opening modals that use them
+            if (modalId === 'addExpenseModal' || modalId === 'messageModal') {
+                const groups = JSON.parse(localStorage.getItem('groups') || '[]');
+                updateGroupDropdowns(groups);
+            }
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function handleCreateGroup(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Get form values using name attributes
+            const groupName = form.groupName.value;
+            const model = form.model.value;
+            const maxFamilies = form.maxFamilies.value;
+            const budget = form.budget.value;
+            const location = form.location.value;
+            
+            // Get existing groups
+            const groups = JSON.parse(localStorage.getItem('groups') || '[]');
+            
+            // Determine model icon
+            let modelIcon = '';
+            switch(model) {
+                case 'rotating': modelIcon = '🏠 Rotating'; break;
+                case 'shared-nanny': modelIcon = '👩 Shared Nanny'; break;
+                case 'daycare': modelIcon = '🏫 Daycare'; break;
+                case 'home-based': modelIcon = '🏡 Home-Based'; break;
+            }
+            
+            // Add new group
+            const newGroup = {
+                id: 'group_' + Date.now(),
+                name: groupName,
+                model: model,
+                modelIcon: modelIcon,
+                families: 1,
+                children: 1,
+                location: location,
+                maxFamilies: maxFamilies,
+                budget: budget
+            };
+            
+            groups.push(newGroup);
+            localStorage.setItem('groups', JSON.stringify(groups));
+            
+            // Update active groups count
+            saveDashboardStats({
+                activeGroups: groups.length,
+                groupNames: groups.length === 1 ? groups[0].name : groups.length + ' groups active'
+            });
+            
+            // Reload groups display
+            loadGroups();
+            
+            alert('Group created successfully! You can now invite other parents.');
+            form.reset();
+            closeModal('createGroupModal');
+        }
+
+        function handleAddExpense(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Get form values using name attributes
+            const description = form.description.value;
+            const amount = form.amount.value;
+            const category = form.category.value;
+            const group = form.group.value;
+            const paidBy = form.paidBy.value === 'me' ? 'You' : 'Other Member';
+            const dateValue = form.date.value;
+            
+            // Format date
+            const date = new Date(dateValue).toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric' 
+            });
+            
+            // Get existing expenses
+            const expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+            
+            // Add new expense
+            const newExpense = {
+                id: 'expense_' + Date.now(),
+                description: description,
+                amount: amount,
+                category: category,
+                group: group,
+                paidBy: paidBy,
+                date: date
+            };
+            
+            expenses.unshift(newExpense); // Add to beginning
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            
+            // Reload expenses display
+            loadExpenses();
+            
+            alert('Expense added successfully! All group members have been notified.');
+            form.reset();
+            closeModal('addExpenseModal');
+        }
+
+        function viewGroup(groupId) {
+            const groups = JSON.parse(localStorage.getItem('groups') || '[]');
+            const group = groups.find(g => g.id === groupId);
+            if (group) {
+                alert('Opening ' + group.name + ' details...\n\nFeatures:\n- View all members\n- Chat with group\n- Manage schedule\n- Track payments\n- View expense history');
+            }
+        }
+
+        function searchParents() {
+            alert('Searching for parents in your area...');
+        }
+
+        function connectParent(parentName) {
+            alert('Connection request sent to ' + parentName + '! They will be notified of your interest.');
+            closeModal('findParentsModal');
+        }
+
+        function sendMessage() {
+            const messageGroupSelect = document.getElementById('messageGroupSelect');
+            const selectedGroup = messageGroupSelect.options[messageGroupSelect.selectedIndex].text;
+            alert('Message sent to ' + selectedGroup + '!');
+            closeModal('messageModal');
+        }
+
+        function generateReport() {
+            alert('Financial report generated! Download will start shortly.');
+            closeModal('reportsModal');
+        }
+
+        function searchCaregivers() {
+            alert('Searching for available caregivers...');
+            closeModal('caregiversModal');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => modal.classList.remove('active'));
+            }
+        }
+    </script>
+</body>
+</html>

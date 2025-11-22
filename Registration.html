@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join ShareCare - Registration</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="handshake">🤝</div>
+                </div>
+                ShareCare
+            </div>
+            <div class="nav-links">
+                <button onclick="window.location.href='Landing.html'">Home</button>
+                <button onclick="window.location.href='Login.html'">Login</button>
+                <button class="btn-primary" onclick="window.location.href='Registration.html'">Get Started</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Registration Page -->
+    <div class="page active">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2>Join ShareCare</h2>
+                <p>Start saving on childcare costs today</p>
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="regName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="regPhone" placeholder="+254 700 000 000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="regEmail" placeholder="your.email@example.com" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Location *</label>
+                            <input type="text" id="regLocation" placeholder="Nairobi, Westlands" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Number of Children *</label>
+                            <input type="number" id="regChildren" min="1" placeholder="1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>I'm interested in *</label>
+                        <select id="regInterest" required>
+                            <option value="">Select an option</option>
+                            <option value="group">Joining/Creating a Parent Group</option>
+                            <option value="nanny">Finding a Shared Nanny</option>
+                            <option value="daycare">Shared Daycare Enrollment</option>
+                            <option value="rotating">Rotating Parent Care</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                         <label>Current/Expected Childcare Cost (if solo)</label>
+                         <input type="number" placeholder="e.g., 25000" required>
+                        <small style="color: var(--text-secondary);">
+                            How much do you currently pay (or would pay) for individual childcare per month?
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="password" id="regPassword" placeholder="Create a secure password" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Create Account</button>
+                </form>
+                <div class="auth-footer">
+                    Already have an account? <button onclick="window.location.href='Login.html'">Sign In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default user data structure
+        function getDefaultUserData() {
+            return {
+                name: 'New User',
+                email: '',
+                phone: '',
+                location: '',
+                children: 0,
+                hasExistingChildcare: false,
+                currentChildcareCost: 0,
+                individualCostBaseline: 0, // KEY FIELD for savings calculation
+                monthlySavings: 0,
+                monthlyShare: 0,
+                balanceStatus: 'No Groups Yet',
+                nextPayment: '-',
+                activeGroups: 0,
+                groupNames: 'Join or create a group',
+                groups: [],
+                expenses: [],
+                schedule: []
+            };
+        }
+
+        // Toggle childcare cost field
+        function toggleChildcareCost() {
+            const hasChildcare = document.getElementById('hasChildcare').value;
+            const costField = document.getElementById('currentCostField');
+            const costInput = document.getElementById('currentCost');
+            
+            if (hasChildcare === 'yes') {
+                costField.style.display = 'block';
+                costInput.required = true;
+            } else {
+                costField.style.display = 'none';
+                costInput.required = false;
+                costInput.value = '';
+            }
+        }
+
+        // Get market average based on location
+        function getMarketAverage(location) {
+            const marketRates = {
+                'westlands': 28000,
+                'karen': 32000,
+                'kilimani': 27000,
+                'parklands': 26000,
+                'lavington': 30000,
+                'kileleshwa': 29000,
+                'south b': 24000,
+                'south c': 26000,
+                'langata': 25000,
+                'runda': 35000,
+                'muthaiga': 36000,
+                'default': 25000
+            };
+            
+            const locationKey = location.toLowerCase().trim();
+            
+            // Check if location contains any of the known areas
+            for (let area in marketRates) {
+                if (locationKey.includes(area)) {
+                    return marketRates[area];
+                }
+            }
+            
+            return marketRates['default'];
+        }
+
+        // Handle registration
+        function handleRegister(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Create new user with form data
+            const newUser = getDefaultUserData();
+            newUser.name = document.getElementById('regName').value;
+            newUser.phone = document.getElementById('regPhone').value;
+            newUser.email = document.getElementById('regEmail').value;
+            newUser.location = document.getElementById('regLocation').value;
+            newUser.children = parseInt(document.getElementById('regChildren').value) || 0;
+            
+            // For now, use market average for their location as baseline
+            newUser.individualCostBaseline = getMarketAverage(newUser.location);
+            
+            // Save to localStorage
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            
+            alert('Registration successful! Welcome to ShareCare!');
+            window.location.href = 'Dashboard.html';
+        }
+    </script>
+</body>
+</html>

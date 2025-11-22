@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareCare - Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="handshake">🤝</div>
+                </div>
+                ShareCare
+            </div>
+            <div class="nav-links">
+                <button onclick="window.location.href='Landing.html'">Home</button>
+                <button onclick="window.location.href='Login.html'">Login</button>
+                <button class="btn-primary" onclick="window.location.href='Registration.html'">Get Started</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Page -->
+    <div class="page active">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2>Welcome Back</h2>
+                <p>Sign in to manage your childcare groups</p>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email or Phone Number</label>
+                        <input type="text" id="loginEmail" placeholder="Enter your email or phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Sign In</button>
+                </form>
+                <div class="auth-footer">
+                    Don't have an account? <button onclick="window.location.href='Registration.html'">Create Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const name = email.split('@')[0];
+            
+            // Store user data in localStorage for demo purposes
+            localStorage.setItem('currentUser', JSON.stringify({
+                name: name,
+                email: email,
+                children: 2
+            }));
+            
+            // Redirect to dashboard
+            window.location.href = 'Dashboard.html';
+        }
+    function handleLogin(event) {
+        event.preventDefault();
+        
+        // Get form values
+        const identifier = document.querySelector('input[type="text"]').value;
+        const password = document.querySelector('input[type="password"]').value;
+        
+        // Check if user exists in localStorage
+        let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        
+        if (!currentUser) {
+            // For demo purposes, create a demo user
+            currentUser = {
+                name: 'Demo User',
+                email: 'demo@sharecare.com',
+                phone: '0712345678',
+                location: 'Westlands, Nairobi',
+                children: 2,
+                hasExistingChildcare: true,
+                currentChildcareCost: 30000,
+                individualCostBaseline: 30000, // What they paid before
+                monthlySavings: 17750,
+                monthlyShare: 12250, // What they pay now in group
+                balanceStatus: 'Paid Up',
+                nextPayment: 'Dec 1',
+                activeGroups: 2,
+                groupNames: 'Westlands & Karen groups',
+                groups: ['Westlands Parents Circle', 'Karen Shared Nanny'],
+                expenses: [],
+                schedule: []
+            };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            alert('Demo user created! Login successful.');
+        } else {
+            // Real user found
+            // In production, verify password matches stored hash
+            alert('Login successful!');
+        }
+        
+        // Redirect to dashboard
+        window.location.href = 'Dashboard.html';
+    }
+</script>
+</body>
+</html>
